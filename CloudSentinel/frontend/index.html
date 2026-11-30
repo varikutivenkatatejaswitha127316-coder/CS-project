@@ -1,0 +1,879 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CloudSentinel - Cloud Security Management</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #142b4a;
+            color: white;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h2 {
+            font-size: 24px;
+        }
+
+        nav button {
+            background: transparent;
+            border: 1px solid white;
+            color: white;
+            padding: 9px 13px;
+            margin: 3px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        nav button:hover {
+            background: #2563eb;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 18px;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000012;
+        }
+
+        h1, h2, h3 {
+            margin-bottom: 18px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 9px 0 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 11px 17px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit, minmax(190px, 1fr)
+            );
+            gap: 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px #00000012;
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        .card strong {
+            font-size: 30px;
+            color: #142b4a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #eaf0f8;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 15px;
+            background: #dbeafe;
+            border-radius: 6px;
+        }
+
+        .error {
+            color: #b91c1c;
+        }
+
+        .success {
+            color: #15803d;
+        }
+
+        .risk {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                display: block;
+            }
+
+            nav {
+                margin-top: 15px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>☁ CloudSentinel</h2>
+
+    <nav id="navigation" class="hidden">
+        <button onclick="showPage('dashboard')">Dashboard</button>
+        <button onclick="showPage('records')">Records</button>
+        <button onclick="showPage('activity')">Activity</button>
+        <button id="alertsButton"
+                onclick="showPage('alerts')">Alerts</button>
+        <button onclick="logout()">Logout</button>
+    </nav>
+</header>
+
+<main>
+
+    <div id="message"></div>
+
+    <!-- LOGIN AND REGISTRATION -->
+
+    <section id="authSection">
+
+        <div class="container" style="max-width:450px;margin:auto">
+
+            <h2 id="authTitle">User Login</h2>
+
+            <div id="nameBox" class="hidden">
+                <label>Full Name</label>
+                <input id="name" type="text"
+                       placeholder="Enter your name">
+            </div>
+
+            <label>Email Address</label>
+            <input id="email" type="email"
+                   placeholder="Enter email">
+
+            <label>Password</label>
+            <input id="password" type="password"
+                   placeholder="Enter password">
+
+            <button id="authButton"
+                    onclick="authenticate()">Login</button>
+
+            <p style="margin-top:18px">
+                <a href="#" id="toggleLink"
+                   onclick="toggleAuth();return false">
+                    Create an account
+                </a>
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- MAIN APPLICATION -->
+
+    <section id="appSection" class="hidden">
+
+        <!-- DASHBOARD -->
+
+        <div id="dashboardPage">
+
+            <h1>Security Monitoring Dashboard</h1>
+
+            <p id="welcome"></p>
+
+            <br>
+
+            <div class="grid">
+
+                <div class="card">
+                    <h3>Total Users</h3>
+                    <strong id="usersCount">0</strong>
+                </div>
+
+                <div class="card">
+                    <h3>Total Records</h3>
+                    <strong id="recordsCount">0</strong>
+                </div>
+
+                <div class="card">
+                    <h3>Security Alerts</h3>
+                    <strong id="alertsCount">0</strong>
+                </div>
+
+                <div class="card">
+                    <h3>Risk Score</h3>
+                    <strong id="riskScore">0/100</strong>
+                    <p id="riskLevel"></p>
+                </div>
+
+            </div>
+
+            <br>
+
+            <div class="container">
+                <h3>Security Risk Analysis</h3>
+                <p id="riskFactors"></p>
+
+                <button id="simulateButton"
+                        onclick="simulate()">
+                    Run Demo Simulation
+                </button>
+            </div>
+
+            <div class="container">
+                <h3>Recent Activities</h3>
+                <div id="recentActivity"></div>
+            </div>
+
+        </div>
+
+        <!-- RECORD MANAGEMENT -->
+
+        <div id="recordsPage" class="hidden">
+
+            <h1>Record Management</h1>
+
+            <div class="container">
+
+                <h3>Upload New Record</h3>
+
+                <label>Select File</label>
+                <input type="file" id="recordFile">
+
+                <label>Record Visibility</label>
+
+                <select id="visibility">
+                    <option value="private">Private</option>
+                    <option value="public">Public</option>
+                </select>
+
+                <button onclick="uploadRecord()">
+                    Upload Record
+                </button>
+
+            </div>
+
+            <div class="container">
+
+                <h3>Available Records</h3>
+
+                <div id="recordsTable"></div>
+
+            </div>
+
+        </div>
+
+        <!-- ACTIVITY MONITORING -->
+
+        <div id="activityPage" class="hidden">
+
+            <h1>Activity Monitoring</h1>
+
+            <div class="container" id="activityTable"></div>
+
+        </div>
+
+        <!-- SECURITY ALERTS -->
+
+        <div id="alertsPage" class="hidden">
+
+            <h1>Security Alerts</h1>
+
+            <div class="container" id="alertsTable"></div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+
+let user = null;
+let registering = false;
+
+const $ = id => document.getElementById(id);
+
+
+// DISPLAY MESSAGES
+
+function showMessage(text, type = "message") {
+    $("message").innerHTML =
+        `<div class="${type}">${escapeHtml(text)}</div>`;
+}
+
+
+// SAFE HTML DISPLAY
+
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+
+// BACKEND API CONNECTION
+
+async function api(url, options = {}) {
+
+    const response = await fetch(url, {
+        credentials: "same-origin",
+        ...options
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(data.error || "Request failed");
+    }
+
+    return data;
+}
+
+
+// SWITCH LOGIN AND REGISTER
+
+function toggleAuth() {
+
+    registering = !registering;
+
+    $("authTitle").textContent =
+        registering ? "Create Account" : "User Login";
+
+    $("authButton").textContent =
+        registering ? "Register" : "Login";
+
+    $("nameBox").classList.toggle(
+        "hidden", !registering
+    );
+
+    $("toggleLink").textContent =
+        registering ? "Already registered? Login"
+                    : "Create an account";
+}
+
+
+// LOGIN AND REGISTRATION
+
+async function authenticate() {
+
+    try {
+
+        const body = {
+            email: $("email").value,
+            password: $("password").value
+        };
+
+        if (registering) {
+
+            body.name = $("name").value;
+
+            await api("/api/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(body)
+            });
+
+            registering = false;
+            toggleAuth();
+
+            showMessage(
+                "Registration successful. Please login.",
+                "success"
+            );
+
+            return;
+        }
+
+        const data = await api("/api/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body)
+        });
+
+        user = data.user;
+
+        await enterApp();
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+
+    }
+}
+
+
+// OPEN APPLICATION
+
+async function enterApp() {
+
+    $("authSection").classList.add("hidden");
+
+    $("appSection").classList.remove("hidden");
+
+    $("navigation").classList.remove("hidden");
+
+    $("alertsButton").classList.toggle(
+        "hidden", user.role !== "admin"
+    );
+
+    $("simulateButton").classList.toggle(
+        "hidden", user.role !== "admin"
+    );
+
+    await loadDashboard();
+
+    showPage("dashboard");
+}
+
+
+// CHECK EXISTING SESSION
+
+async function checkSession() {
+
+    try {
+
+        const data = await api("/api/me");
+
+        user = data.user;
+
+        await enterApp();
+
+    } catch (error) {
+        // User is not logged in.
+    }
+}
+
+
+// LOGOUT
+
+async function logout() {
+
+    try {
+
+        await api("/api/logout", {
+            method: "POST"
+        });
+
+    } catch (error) {}
+
+    user = null;
+
+    $("appSection").classList.add("hidden");
+
+    $("navigation").classList.add("hidden");
+
+    $("authSection").classList.remove("hidden");
+
+}
+
+
+// PAGE NAVIGATION
+
+function showPage(page) {
+
+    const pages = [
+        "dashboard",
+        "records",
+        "activity",
+        "alerts"
+    ];
+
+    pages.forEach(name => {
+
+        $(name + "Page").classList.toggle(
+            "hidden", name !== page
+        );
+
+    });
+
+    if (page === "dashboard") loadDashboard();
+    if (page === "records") loadRecords();
+    if (page === "activity") loadActivity();
+    if (page === "alerts") loadAlerts();
+
+}
+
+
+// DASHBOARD
+
+async function loadDashboard() {
+
+    try {
+
+        const data = await api("/api/dashboard");
+
+        user = data.user;
+
+        $("welcome").textContent =
+            "Welcome, " + user.name + " (" + user.role + ")";
+
+        $("usersCount").textContent = data.users;
+
+        $("recordsCount").textContent = data.records;
+
+        $("alertsCount").textContent = data.alerts;
+
+        $("riskScore").textContent =
+            data.posture.score + "/100";
+
+        $("riskLevel").textContent =
+            data.posture.level;
+
+        $("riskFactors").textContent =
+            JSON.stringify(data.posture.factors);
+
+        $("recentActivity").innerHTML =
+            createTable(data.activities, [
+                "name",
+                "event_type",
+                "status",
+                "created_at"
+            ]);
+
+        $("alertsButton").classList.toggle(
+            "hidden", user.role !== "admin"
+        );
+
+        $("simulateButton").classList.toggle(
+            "hidden", user.role !== "admin"
+        );
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+
+    }
+
+}
+
+
+// CREATE TABLE
+
+function createTable(rows, columns) {
+
+    if (!rows.length) {
+        return "<p>No records available.</p>";
+    }
+
+    let html = "<table><tr>";
+
+    columns.forEach(column => {
+        html += `<th>${escapeHtml(column)}</th>`;
+    });
+
+    html += "</tr>";
+
+    rows.forEach(row => {
+
+        html += "<tr>";
+
+        columns.forEach(column => {
+
+            html += `<td>${escapeHtml(row[column])}</td>`;
+
+        });
+
+        html += "</tr>";
+
+    });
+
+    html += "</table>";
+
+    return html;
+
+}
+
+
+// RECORD LIST
+
+async function loadRecords() {
+
+    try {
+
+        const data = await api("/api/records");
+
+        if (!data.records.length) {
+            $("recordsTable").innerHTML =
+                "<p>No records uploaded.</p>";
+            return;
+        }
+
+        let html = `
+            <table>
+            <tr>
+                <th>Filename</th>
+                <th>Owner</th>
+                <th>Visibility</th>
+                <th>Action</th>
+            </tr>
+        `;
+
+        data.records.forEach(record => {
+
+            html += `
+                <tr>
+                    <td>${escapeHtml(record.original_name)}</td>
+                    <td>${escapeHtml(record.owner)}</td>
+                    <td>${escapeHtml(record.visibility)}</td>
+                    <td>
+                        <button onclick="downloadRecord(${record.id})">
+                            Download
+                        </button>
+                    </td>
+                </tr>
+            `;
+
+        });
+
+        html += "</table>";
+
+        $("recordsTable").innerHTML = html;
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+
+    }
+
+}
+
+
+// UPLOAD RECORD
+
+async function uploadRecord() {
+
+    const file = $("recordFile").files[0];
+
+    if (!file) {
+        showMessage("Please select a file.", "error");
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+
+    formData.append(
+        "visibility",
+        $("visibility").value
+    );
+
+    try {
+
+        await api("/api/records", {
+            method: "POST",
+            body: formData
+        });
+
+        showMessage(
+            "Record uploaded successfully.",
+            "success"
+        );
+
+        $("recordFile").value = "";
+
+        await loadRecords();
+
+        await loadDashboard();
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+
+    }
+
+}
+
+
+// DOWNLOAD RECORD
+
+async function downloadRecord(id) {
+
+    try {
+
+        const response = await fetch(
+            `/api/records/${id}/download`,
+            { credentials: "same-origin" }
+        );
+
+        if (!response.ok) {
+
+            const data = await response.json();
+
+            throw new Error(data.error || "Download failed");
+
+        }
+
+        const blob = await response.blob();
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "cloudsentinel-record";
+
+        link.click();
+
+        URL.revokeObjectURL(url);
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+
+    }
+
+}
+
+
+// ACTIVITY MONITORING
+
+async function loadActivity() {
+
+    try {
+
+        const data = await api("/api/activity");
+
+        $("activityTable").innerHTML =
+            createTable(data.activities, [
+                "name",
+                "event_type",
+                "status",
+                "details",
+                "created_at"
+            ]);
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+
+    }
+
+}
+
+
+// SECURITY ALERTS
+
+async function loadAlerts() {
+
+    try {
+
+        const data = await api("/api/alerts");
+
+        $("alertsTable").innerHTML =
+            createTable(data.alerts, [
+                "alert_type",
+                "message",
+                "severity",
+                "risk_points",
+                "created_at"
+            ]);
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+
+    }
+
+}
+
+
+// SAFE DEMO SIMULATION
+
+async function simulate() {
+
+    try {
+
+        await api(
+            "/api/demo/simulate-failed-logins",
+            { method: "POST" }
+        );
+
+        showMessage(
+            "Demo events generated. Check security alerts.",
+            "success"
+        );
+
+        await loadDashboard();
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+
+    }
+
+}
+
+
+// START APPLICATION
+
+checkSession();
+
+</script>
+
+</body>
+</html>
